@@ -63,6 +63,7 @@ export default function Typewriter() {
   const [wpm, setWpm] = useState(0);
   const [accuracy, setAccuracy] = useState(100);
   const [pressedKey, setPressedKey] = useState('');
+  const [runId, setRunId] = useState(0);
 
   const inputRef = useRef(null);
   const timerRef = useRef(null);
@@ -97,6 +98,7 @@ export default function Typewriter() {
     setFinished(false);
     setWpm(0);
     setAccuracy(100);
+    setRunId((id) => id + 1);
     setShowTest(true);
   }, []);
 
@@ -125,7 +127,7 @@ export default function Typewriter() {
       gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.04);
       osc.start(ctx.currentTime);
       osc.stop(ctx.currentTime + 0.04);
-    } catch (e) { /* ignore */ }
+    } catch { /* ignore */ }
   }, []);
 
   const processInput = useCallback((val) => {
@@ -176,10 +178,15 @@ export default function Typewriter() {
   }, []);
 
   useEffect(() => {
-    if (showTest && inputRef.current && !isTouchDevice) {
-      setTimeout(() => inputRef.current?.focus(), 100);
-    }
-  }, [showTest]);
+    if (!showTest || isTouchDevice) return;
+    const frame = requestAnimationFrame(() => {
+      const input = inputRef.current;
+      if (!input) return;
+      input.focus({ preventScroll: true });
+      input.setSelectionRange(input.value.length, input.value.length);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [showTest, runId]);
 
   useEffect(() => {
     return () => clearInterval(timerRef.current);

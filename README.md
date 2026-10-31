@@ -2,6 +2,16 @@
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
+## Local development
+
+The chat assistant runs through the Vercel serverless function in `api/chat.js`.
+
+1. Add `GROQ_API_KEY=...` to `.env` (see `.env.example`).
+2. Link the project once: `npx vercel link`.
+3. Start the app with `npx vercel dev` so the `/api/chat` endpoint runs locally.
+
+For frontend-only work, `npm run dev` still works, but the chat endpoint is unavailable.
+
 Currently, two official plugins are available:
 
 - [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)

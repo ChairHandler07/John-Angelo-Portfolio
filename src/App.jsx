@@ -10,6 +10,7 @@ import VisualArchivePage from './pages/VisualArchivePage';
 import CertificationPage from './pages/CertificationPage';
 import AchievementsPage from './pages/AchievementsPage';
 import BlogPage from './pages/BlogPage';
+import ScrollToTop from './components/ScrollToTop';
 import './App.css';
 
 export default function App() {
@@ -27,6 +28,7 @@ export default function App() {
 
   return (
     <BrowserRouter>
+      <ScrollToTop />
       <div className="scroll-progress" style={{ width: `${scrollProgress}%` }}></div>
       <Routes>
         <Route element={<MainLayout />}>

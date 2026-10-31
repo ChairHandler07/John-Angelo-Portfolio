@@ -284,11 +284,10 @@ h3 { font-size: 1.1rem; font-weight: 600; letter-spacing: -0.02em; line-height: 
   -webkit-overflow-scrolling: touch;
   scrollbar-width: thin;
   scrollbar-color: transparent transparent;
-  transition: scrollbar-color 0.3s, background 0.3s ease;
+  transition: scrollbar-color 0.3s;
   position: relative;
   margin: 0.5rem 0.375rem;
   border-radius: 8px;
-  background: var(--bg);
 }
 
 .sidebar-scrollable:hover {
@@ -2616,10 +2615,11 @@ h3 { font-size: 1.1rem; font-weight: 600; letter-spacing: -0.02em; line-height: 
 }
 
 /* ================================================================
-    33. SNOW EFFECT
+   33. SNOW EFFECT — layered frost
    ================================================================ */
 
 .snow-effect {
+  --snow-rgb: 92, 110, 138;
   position: fixed;
   inset: 0;
   pointer-events: none;
@@ -2627,29 +2627,86 @@ h3 { font-size: 1.1rem; font-weight: 600; letter-spacing: -0.02em; line-height: 
   overflow: hidden;
 }
 
-.snowflake {
+:root.dark .snow-effect {
+  --snow-rgb: 214, 226, 244;
+}
+
+.snow-haze {
   position: absolute;
-  top: -12px;
+  inset: 0;
+  background:
+    radial-gradient(120% 62% at 50% -8%, rgba(var(--snow-rgb), 0.06), transparent 62%),
+    linear-gradient(to bottom, rgba(var(--snow-rgb), 0.05), transparent 16%, transparent 84%, rgba(var(--snow-rgb), 0.05));
+}
+
+.snow-layer {
+  position: absolute;
+  inset: 0;
+}
+
+.snow-dust,
+.snow-crystal,
+.snow-bokeh {
+  position: absolute;
+  top: 0;
+  opacity: 0;
+  animation-name: snowDrift;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+}
+
+.snow-dust {
   border-radius: 50%;
-  background: rgba(200, 210, 230, 0.8);
-  animation: snowFall linear infinite;
+  background: rgb(var(--snow-rgb));
+  filter: blur(0.3px);
 }
 
-.snowflake-big {
-  position: absolute;
-  top: -12px;
-  line-height: 1;
-  color: rgba(200, 210, 230, 0.85);
-  animation: snowFall linear infinite;
-  will-change: transform;
+.snow-crystal {
+  color: rgb(var(--snow-rgb));
 }
 
-@keyframes snowFall {
-  0% { transform: translateY(-10px) translateX(0); }
-  25% { transform: translateY(25vh) translateX(var(--sway, 30px)); }
-  50% { transform: translateY(50vh) translateX(calc(var(--sway, 30px) * -0.6)); }
-  75% { transform: translateY(75vh) translateX(calc(var(--sway, 30px) * 0.4)); }
-  100% { transform: translateY(calc(100vh + 10px)) translateX(0); }
+.snow-crystal-inner {
+  display: block;
+  animation-name: snowSpin, snowTwinkle;
+  animation-timing-function: linear, ease-in-out;
+  animation-iteration-count: infinite, infinite;
+  will-change: transform, opacity;
+}
+
+.snow-bokeh {
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 36%, rgba(var(--snow-rgb), 0.55), rgba(var(--snow-rgb), 0.12) 58%, rgba(var(--snow-rgb), 0) 74%);
+  filter: blur(1.2px);
+  animation-timing-function: ease-in-out;
+}
+
+.snow-layer--near .snow-bokeh {
+  filter: blur(2px);
+}
+
+@keyframes snowDrift {
+  0% { transform: translate3d(0, -12vh, 0); opacity: 0; }
+  9% { opacity: var(--o, 0.4); }
+  25% { transform: translate3d(var(--drift, 20px), 24vh, 0); }
+  50% { transform: translate3d(calc(var(--drift, 20px) * -0.45), 51vh, 0); }
+  75% { transform: translate3d(calc(var(--drift, 20px) * 0.65), 77vh, 0); }
+  91% { opacity: var(--o, 0.4); }
+  100% { transform: translate3d(var(--drift, 20px), 112vh, 0); opacity: 0; }
+}
+
+@keyframes snowSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes snowTwinkle {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snow-effect { display: none; }
 }
 
 /* ================================================================

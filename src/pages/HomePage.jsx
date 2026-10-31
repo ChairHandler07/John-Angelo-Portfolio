@@ -264,6 +264,22 @@ export default function HomePage() {
         </Reveal>
 
         <Reveal>
+          <section className="content-section">
+            <div className="section-header-row">
+              <h2 className="section-title">
+                <span className="section-number">07</span> blog
+              </h2>
+              <Link to="/blog" className="home-link">Read More <i className="fa-solid fa-arrow-right"></i></Link>
+            </div>
+            <Link to="/blog" className="preview-cert-badge">
+              <i className="fa-solid fa-pen-nib"></i>
+              <span>my tech journey</span>
+              <i className="fa-solid fa-chevron-right"></i>
+            </Link>
+          </section>
+        </Reveal>
+
+        <Reveal>
           <Footer />
         </Reveal>
       </div>

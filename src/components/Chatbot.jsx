@@ -23,50 +23,50 @@ export default function Chatbot({ isOpen, onToggle }) {
   }, [messages]);
 
   const handleSend = async (text = input) => {
-    if (!text.trim() || isLoading) return;
+    const message = text.trim();
+    if (!message || isLoading) return;
+
+    const history = [...messages, { sender: 'user', text: message }]
+      .filter((msg) => msg.text !== 'Thinking...')
+      .slice(-12)
+      .map((msg) => ({
+        role: msg.sender === 'user' ? 'user' : 'assistant',
+        content: msg.text,
+      }));
+
     setIsLoading(true);
-    setMessages(prev => [...prev, { sender: 'user', text }]);
+    setMessages(prev => [...prev, { sender: 'user', text: message }, { sender: 'bot', text: 'Thinking...' }]);
     setInput('');
-    setMessages(prev => [...prev, { sender: 'bot', text: 'Thinking...' }]);
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 30000);
 
     try {
-      const apiKey = import.meta.env.VITE_GROQ_API_KEY;
-      const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${apiKey}`
-        },
-        body: JSON.stringify({
-          model: "llama-3.1-8b-instant",
-          messages: [
-            {
-              role: "system",
-              content: `You are Angelo's AI Assistant representing John Angelo Concepcion, a Computer Engineer and Software Engineer from Manila, Philippines. Answer concisely and professionally based on context below. If unsure, suggest emailing johnangeloconcepcion8@gmail.com.
-              
-              IMPORTANT: Make sure to respond to their questions alongside with their message, refer to the previous message if the user asks for a follow-up question or asks something that is connected to the previous chats.
-              EDUCATION: BS Computer Engineering at Pamantasan ng Lungsod ng Maynila (Graduating August 2026).
-              ACHIEVEMENT: Ideathon 2025 Finalist, Mazebot champion, Sumobot Champion.
-              TECH STACK: React, JavaScript, TypeScript (Frontend); PHP, Laravel, Node.js, Python, Java (Backend); ESP32, C++ (Hardware); Git, Firebase, MySQL (Tools).
-              PROJECTS: IoT LPG Leak Detection System (2025-2026), Airlink Defense System for AFP (2025), Blood Bank Management System (2023) and specify many more.
-              EXPERIENCE: Started coding in 2021, If anybody asks about his interships say that he had his intership at Espiritu Santo Parochial School as a technical support and software developer.`
-            },
-            { role: "user", content: text }
-          ]
-        })
+      const response = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messages: history }),
+        signal: controller.signal,
       });
-      const data = await response.json();
-      const aiText = data.choices[0].message.content;
+
+      const data = await response.json().catch(() => null);
+      if (!response.ok || !data?.reply) {
+        console.error('Chat request failed:', response.status, data?.error || response.statusText);
+        throw new Error('Chat request failed');
+      }
+
       setMessages(prev => {
         const msgs = prev.slice(0, -1);
-        return [...msgs, { sender: 'bot', text: aiText }];
+        return [...msgs, { sender: 'bot', text: data.reply }];
       });
-    } catch {
+    } catch (error) {
+      console.error('Chat request error:', error);
       setMessages(prev => {
         const msgs = prev.slice(0, -1);
         return [...msgs, { sender: 'bot', text: "My AI assistant is momentarily unavailable. Please feel free to email me directly at johnangeloconcepcion8@gmail.com" }];
       });
     } finally {
+      clearTimeout(timeoutId);
       setIsLoading(false);
     }
   };
