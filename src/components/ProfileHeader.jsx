@@ -12,7 +12,7 @@ export default function ProfileHeader() {
           <p className="hero-location">
             <i className="fa-solid fa-location-dot"></i> Manila, Philippines
           </p>
-          <p className="hero-title">Software Engineer &middot; Computer Engineer</p>
+          <p className="hero-title">Computer Engineering Graduate &middot; Software Developer</p>
         </div>
         <p className="hero-bio">
           A dedicated Computer Engineer with a foundation in system integration, embedded systems,
