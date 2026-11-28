@@ -15,9 +15,7 @@ export default function ProfileHeader() {
           <p className="hero-title">Computer Engineering Graduate &middot; Software Developer</p>
         </div>
         <p className="hero-bio">
-          A dedicated Computer Engineer with a foundation in system integration, embedded systems,
-          and full-stack development. Passionate about building scalable solutions across the entire
-          tech stack — from IoT hardware to cloud-backed web applications.
+          A Computer Engineering graduate with hands-on project experience in web development, backend integration, embedded systems, and IoT. Interested in building reliable software applications and practical technology solutions.
         </p>
         <div className="hero-actions">
           <a href="mailto:johnangeloconcepcion8@gmail.com" className="btn-primary">
